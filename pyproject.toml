@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crop-analysis"
+version = "0.1.0"
+description = "위성 시계열 -> 작물 생육 단계 추출, Sentinel-2 필지 통계·분류, LLM 판정"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy", "pandas", "scipy", "matplotlib", "pyarrow",
+    "geopandas", "shapely", "rasterio", "python-dotenv",
+    "pydantic>=2",
+]
+
+[project.optional-dependencies]
+stac = ["pystac-client>=0.8", "planetary-computer>=1.0"]
+gee = ["earthengine-api", "requests"]
+ml = ["scikit-learn", "xgboost"]
+llm = ["anthropic", "google-genai"]
+dev = ["pytest", "ruff"]
+
+[project.scripts]
+cropphen = "cropphen.cli:main"
+s2-stac = "s2fields.stac:main"
+s2-gee = "s2fields.gee:main"
+s2-rf = "s2fields.classification.rf_classify:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["cropphen*", "s2fields*", "cropllm*"]
+# src/kma_weather 는 서로를 최상위 모듈로 import 하는 스크립트 모음이라 패키지에서 제외(스크립트로 실행).
+
+# 주의: editable 설치(pip install -e .)를 전제로 한다. 일부 모듈이 프로젝트 루트의 configs/paths.py 를 찾아 쓴다.
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+extend-exclude = [".venv"]
